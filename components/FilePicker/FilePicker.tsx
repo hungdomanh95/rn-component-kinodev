@@ -19,7 +19,7 @@ import { Row } from "../Row";
 import { Space } from "../Space";
 import { Text } from "../Typography";
 import ButtonContainer from "./ButtonContainer";
-import { convertData, ResponsePickerType, viewFile } from "./handleFile";
+import { convertData, formatFileSize, ResponsePickerType, totalFileSize, viewFile } from "./handleFile";
 import { handlePermission } from "./permission";
 import { resizeImage } from "./resizeImage";
 import { styles } from "./style";
@@ -231,6 +231,8 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
     }
   };
 
+  const files = response.filter((item: any) => item.documentType === id);
+
   switch (type) {
     case "multi":
       return (
@@ -241,11 +243,10 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
                 {title ?? "Upload"}
                 {required && <Text style={{ color: colors.red }}> *</Text>}
               </Text>
-              <Text style={styles.textCount}>
-                {` ( ${response.filter((item: any) => item.documentType === id)?.length} / ${limit} )`}
-              </Text>
+              <Text style={styles.textCount}>{` ( ${files.length} / ${limit} )`}</Text>
+              {statusBadge}
             </Row>
-            {statusBadge}
+            {!!totalFileSize(files) && <Text style={styles.textTotal}>{totalFileSize(files)}</Text>}
           </Row>
           <View style={styles.content}>
             {response.filter((item: any) => item.documentType === id)?.length > 0 ? (
@@ -253,7 +254,8 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
                 {response
                   .filter((item: any) => item.documentType === id)
                   .map((item: any, idx: number) => (
-                    <View style={[styles.itemUpload, itemSize ? { width: itemSize, height: itemSize } : null]} key={idx}>
+                    <View style={[styles.itemWrapper, itemSize ? { width: itemSize } : null]} key={idx}>
+                    <View style={[styles.itemUpload, itemSize ? { width: itemSize, height: itemSize } : null, { marginBottom: 0 }]}>
                       {showOrder && (
                         <View style={styles.orderBadge} pointerEvents="none">
                           <Text style={styles.orderBadgeText}>{idx + 1}</Text>
@@ -278,8 +280,14 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
                           </View>
                         )}
                       </TouchableWithoutFeedback>
+                      {!!formatFileSize(item.size) && (
+                        <View style={styles.sizeBadge} pointerEvents="none">
+                          <Text style={styles.sizeBadgeText}>{formatFileSize(item.size)}</Text>
+                        </View>
+                      )}
+                    </View>
                       {item.type === "application/pdf" && (
-                        <Text style={styles.nameFile} numberOfLines={1} ellipsizeMode="middle">
+                        <Text style={styles.nameFile} numberOfLines={2}>
                           {item.name}
                         </Text>
                       )}

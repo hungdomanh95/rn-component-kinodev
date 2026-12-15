@@ -15,10 +15,20 @@ export const convertData = (value: ResponsePickerType, id: string) => {
         documentType: id,
         name: item?.name,
         type: item?.type || "image/jpeg",
+        size: item?.size,
       },
     ];
   }, []);
 };
+
+export const formatFileSize = (bytes?: number | null) => {
+  if (!bytes) return "";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+export const totalFileSize = (items: { size?: number | null }[]) =>
+  formatFileSize(items.reduce((sum, item) => sum + (item.size ?? 0), 0));
 
 export const transferFile = async (path: string) => {
   const ext = path?.split(/[#?]/)[0]?.split(".")?.pop()?.trim();

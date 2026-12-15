@@ -29,6 +29,10 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  itemWrapper: {
+    width: SIZE_ITEM_MULTI,
+    marginBottom: sizes.spacing,
+  },
   itemUpload: {
     width: SIZE_ITEM_MULTI,
     height: SIZE_ITEM_MULTI,
@@ -89,14 +93,29 @@ export const styles = StyleSheet.create({
     borderRadius: 6,
   },
   nameFile: {
-    fontSize: 10,
-    color: colors.white,
+    fontSize: 11,
+    color: colors.black,
     textAlign: "center",
-    paddingHorizontal: 4,
+    marginTop: 4,
+  },
+  sizeBadge: {
     position: "absolute",
-    bottom: 4,
-    left: 0,
-    right: 0,
+    left: 12,
+    bottom: 12,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    backgroundColor: "rgba(0,0,0,0.65)",
+  },
+  sizeBadgeText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: colors.white,
+  },
+  textTotal: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: colors.secondary,
   },
   textCount: {
     fontSize: 12,
