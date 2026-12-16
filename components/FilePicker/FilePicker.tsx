@@ -331,6 +331,11 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
                           <ThumbnailImage style={styles.viewIMAGE} uri={item?.path} priority={FastImage.priority.high} />
                         </View>
                       </TouchableWithoutFeedback>
+                      {!!formatFileSize(item.size) && (
+                        <View style={[styles.sizeBadge, { left: 6, bottom: 6 }]} pointerEvents="none">
+                          <Text style={styles.sizeBadgeText}>{formatFileSize(item.size)}</Text>
+                        </View>
+                      )}
                     </Fragment>
                   ))}
               </>
