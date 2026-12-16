@@ -32,8 +32,18 @@ export const totalFileSize = (items: { size?: number | null }[]) =>
 
 export const transferFile = async (path: string) => {
   const ext = path?.split(/[#?]/)[0]?.split(".")?.pop()?.trim();
+  // Đặt tên file theo URL để màn preview không hiện "ReactNativeBlobUtilTmp_xxx".
+  const rawName = path?.split(/[#?]/)[0]?.split("/")?.pop() ?? "";
+  let name = rawName;
+  try {
+    name = decodeURIComponent(rawName);
+  } catch {}
   let result: any;
-  await ReactNativeBlobUtil.config({ fileCache: true, appendExt: ext })
+  await ReactNativeBlobUtil.config(
+    name
+      ? { path: `${ReactNativeBlobUtil.fs.dirs.CacheDir}/${name}` }
+      : { fileCache: true, appendExt: ext }
+  )
     .fetch("GET", path)
     .then((res) => {
       result = res.data;

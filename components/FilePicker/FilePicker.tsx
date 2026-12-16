@@ -1,6 +1,7 @@
 import Icon from "assets/icons";
 import React, { Fragment, useCallback, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   LayoutChangeEvent,
   Platform,
@@ -87,6 +88,10 @@ export type FilePickerProps = {
   statusBadge?: React.ReactNode;
   /** Hiện số thứ tự (1, 2, 3...) trên mỗi file ở chế độ multi, dùng khi thứ tự có ý nghĩa (vd ghép PDF). */
   showOrder?: boolean;
+  /** Trả true thì phủ lớp mờ + spinner lên file đó (vd file đang upload). */
+  isItemUploading?: (item: any) => boolean;
+  /** Ref callback cho từng ô file (multi), để màn cha đo vị trí rồi cuộn tới file. */
+  itemRef?: (item: any) => (view: View | null) => void;
 };
 
 const FilePicker: React.FC<FilePickerProps> = (props) => {
@@ -104,6 +109,8 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
     canRemoveItem,
     statusBadge,
     showOrder,
+    isItemUploading,
+    itemRef,
   } = props;
 
   const currentCount = response.filter((item: any) => item.documentType === id).length;
@@ -237,8 +244,8 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
     case "multi":
       return (
         <View style={[styles.container, props.styleContainer]} onLayout={handleContainerLayout}>
-          <Row style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
-            <Row style={{ alignItems: "center", flexShrink: 1, flexWrap: "wrap" }}>
+          <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+            <Row style={{ alignItems: "center", flex: 1, flexWrap: "wrap" }}>
               <Text style={{ fontWeight: "700", fontSize: 13, color: colors.primary }}>
                 {title ?? "Upload"}
                 {required && <Text style={{ color: colors.red }}> *</Text>}
@@ -246,7 +253,7 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
               <Text style={styles.textCount}>{` ( ${files.length} / ${limit} )`}</Text>
               {statusBadge}
             </Row>
-            {!!totalFileSize(files) && <Text style={styles.textTotal}>{totalFileSize(files)}</Text>}
+            {!!totalFileSize(files) && <Text style={[styles.textTotal, { marginLeft: 8 }]}>{totalFileSize(files)}</Text>}
           </Row>
           <View style={styles.content}>
             {response.filter((item: any) => item.documentType === id)?.length > 0 ? (
@@ -254,7 +261,7 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
                 {response
                   .filter((item: any) => item.documentType === id)
                   .map((item: any, idx: number) => (
-                    <View style={[styles.itemWrapper, itemSize ? { width: itemSize } : null]} key={idx}>
+                    <View style={[styles.itemWrapper, itemSize ? { width: itemSize } : null]} key={idx} ref={itemRef?.(item)} collapsable={false}>
                     <View style={[styles.itemUpload, itemSize ? { width: itemSize, height: itemSize } : null, { marginBottom: 0 }]}>
                       {showOrder && (
                         <View style={styles.orderBadge} pointerEvents="none">
@@ -280,6 +287,11 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
                           </View>
                         )}
                       </TouchableWithoutFeedback>
+                      {isItemUploading?.(item) && (
+                        <View style={styles.uploadingOverlay} pointerEvents="none">
+                          <ActivityIndicator color={colors.white} />
+                        </View>
+                      )}
                       {!!formatFileSize(item.size) && (
                         <View style={styles.sizeBadge} pointerEvents="none">
                           <Text style={styles.sizeBadgeText}>{formatFileSize(item.size)}</Text>
@@ -331,6 +343,11 @@ const FilePicker: React.FC<FilePickerProps> = (props) => {
                           <ThumbnailImage style={styles.viewIMAGE} uri={item?.path} priority={FastImage.priority.high} />
                         </View>
                       </TouchableWithoutFeedback>
+                      {isItemUploading?.(item) && (
+                        <View style={styles.uploadingOverlay} pointerEvents="none">
+                          <ActivityIndicator color={colors.white} />
+                        </View>
+                      )}
                       {!!formatFileSize(item.size) && (
                         <View style={[styles.sizeBadge, { left: 6, bottom: 6 }]} pointerEvents="none">
                           <Text style={styles.sizeBadgeText}>{formatFileSize(item.size)}</Text>

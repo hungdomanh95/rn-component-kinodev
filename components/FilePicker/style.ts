@@ -98,6 +98,13 @@ export const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 4,
   },
+  uploadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 8,
+    backgroundColor: "rgba(0,0,0,0.45)",
+  },
   sizeBadge: {
     position: "absolute",
     left: 12,
