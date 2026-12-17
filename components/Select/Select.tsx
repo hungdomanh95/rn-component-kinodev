@@ -19,6 +19,8 @@ export interface SelectOption {
   label: string;
   disabled?: boolean;
   data?: any;
+  /** Optional secondary line shown under the label in the options list. */
+  description?: string;
   /** Optional group label. Consecutive options sharing the same group are rendered under one
    * filled section header band. Options without a group render as before. */
   group?: string;
@@ -186,6 +188,9 @@ const Select: React.FC<SelectProps> = (props) => {
     [displayRows]
   );
 
+  // Rows with a description vary in height, so fixed-height layout (and scrollToIndex) is skipped.
+  const hasDescription = useMemo(() => options.some((opt) => !!opt.description), [options]);
+
   const rowOffsets: number[] = useMemo(() => {
     const offsets: number[] = [];
     let acc = 0;
@@ -287,7 +292,7 @@ const Select: React.FC<SelectProps> = (props) => {
       const selected = isOptionSelected(option);
       return (
         <TouchableOpacity
-          style={[styles.optionItem, selected && styles.optionItemSelected, option.disabled && styles.optionItemDisabled]}
+          style={[styles.optionItem, hasDescription && styles.optionItemAuto, selected && styles.optionItemSelected, option.disabled && styles.optionItemDisabled]}
           onPress={() => handleSelect(option)}
           disabled={option.disabled}
           activeOpacity={0.6}
@@ -297,14 +302,17 @@ const Select: React.FC<SelectProps> = (props) => {
               {selected && <IconMaterial name="check" size={14} color={colors.white} />}
             </View>
           )}
-          <Text style={[styles.optionLabel, selected && styles.optionLabelSelected, option.disabled && styles.optionLabelDisabled]} numberOfLines={2}>
-            {option.label}
-          </Text>
+          <View style={styles.optionTextWrap}>
+            <Text style={[styles.optionLabel, selected && styles.optionLabelSelected, option.disabled && styles.optionLabelDisabled]} numberOfLines={2}>
+              {option.label}
+            </Text>
+            {!!option.description && <Text style={styles.optionDescription}>{option.description}</Text>}
+          </View>
           {!multiple && selected && <IconMaterial name="check" size={sizes.iconLg} color={colors.secondary} />}
         </TouchableOpacity>
       );
     },
-    [isOptionSelected, handleSelect, multiple]
+    [isOptionSelected, handleSelect, multiple, hasDescription]
   );
 
   return (
@@ -390,7 +398,7 @@ const Select: React.FC<SelectProps> = (props) => {
               windowSize={5}
               maxToRenderPerBatch={10}
               removeClippedSubviews={true}
-              getItemLayout={(_, index) => ({ length: rowHeights[index], offset: rowOffsets[index], index })}
+              getItemLayout={hasDescription ? undefined : (_, index) => ({ length: rowHeights[index], offset: rowOffsets[index], index })}
               onScrollToIndexFailed={() => {}}
               ListEmptyComponent={
                 <View style={styles.emptyContainer}>
@@ -507,7 +515,10 @@ const styles = StyleSheet.create({
   },
   optionItemSelected: { backgroundColor: "#FFF3E0" },
   optionItemDisabled: { opacity: 0.5 },
-  optionLabel: { flex: 1, fontSize: sizes.fontSize.option, color: colors.black },
+  optionItemAuto: { height: undefined, minHeight: sizes.selectItemHeight - 1, paddingVertical: 10 },
+  optionTextWrap: { flex: 1 },
+  optionDescription: { fontSize: sizes.fontSize.label, color: colors.gray, marginTop: 2 },
+  optionLabel: { fontSize: sizes.fontSize.option, color: colors.black },
   optionLabelSelected: { color: colors.secondary, fontWeight: "500" },
   optionLabelDisabled: { color: colors.gray },
   checkbox: {
